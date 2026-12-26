@@ -1,8 +1,8 @@
 //! The computer's side of NEAR Signer's camera transfer: a request becomes a loop of QR codes
 //! for the phone's camera, and the phone's answer, one QR code (or its typed text; a loop of
 //! codes for an answer too long for one), becomes a signature or a public key. The wire format
-//! is in the near-signer repository's README, "Camera transfer (QR codes)"; the Swift core and
-//! `host/optical/` (JavaScript) implement the same bytes.
+//! is in near-signer-ios's README, "Camera transfer (QR codes)"; the Swift core and
+//! near-connect-near-signer (JavaScript) implement the same bytes.
 //!
 //! A recovery phrase holds two trees of keys at the same paths: ed25519 (SLIP-10, as a Ledger
 //! derives) and ML-DSA-65 (post-quantum, NEP-649). A request names the tree with its

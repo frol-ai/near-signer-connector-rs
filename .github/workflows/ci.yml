@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request cancels the run in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    # Unlike the default shell, this one fails a step when any command in a pipe fails.
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # The runner's own Rust toolchain, then the oldest one the crate supports.
+  check:
+    name: Lint, test and package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+      - run: cargo --version
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: shellcheck scripts/*.sh
+      - run: cargo test
+      - name: Package as for crates.io
+        run: cargo publish --dry-run
+      - name: Build on the minimum Rust (rust-version in Cargo.toml)
+        run: |
+          msrv="$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)"
+          rustup toolchain install "$msrv" --profile minimal
+          cargo "+$msrv" check --all-targets
+
+  # Against the main branches of the other two implementations, so a change of the format on any
+  # side shows up here. macOS, whose runner has Swift, Rust and Node.js.
+  interop:
+    name: Test against the app and the JavaScript codec
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: near-signer-connector-rs
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: near/near-signer-ios
+          path: near-signer-ios
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: near/near-connect-near-signer
+          path: near-connect-near-signer
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - run: swift build --package-path near-signer-ios --product near-signer-sim
+      - run: near-signer-connector-rs/scripts/test-interop.sh

@@ -5,9 +5,10 @@ edition = "2021"
 rust-version = "1.88"
 license = "MIT"
 description = "Shows NEAR Signer requests as QR codes in a terminal and reads the answer"
-repository = "https://github.com/near/near-signer-ios"
+repository = "https://github.com/near/near-signer-connector-rs"
 keywords = ["near", "qr", "hardware-wallet", "signing"]
 categories = ["command-line-utilities", "cryptography::cryptocurrencies"]
+exclude = ["/.editorconfig", "/.github", "/CLAUDE.md", "/release-plz.toml", "/scripts"]
 
 [dependencies]
 crc32fast = "1"

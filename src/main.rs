@@ -1,7 +1,7 @@
 //! Signs with NEAR Signer through the phone's camera, from a terminal: the request is shown as a
 //! loop of QR codes, the phone answers with one QR code whose text is typed (or pasted) back
-//! here. The same commands and options as host/optical/near-signer-qr.mjs, so either drives the
-//! repository's end-to-end test. The phone's key is ed25519 or ML-DSA-65; the answer's length
+//! here. The same commands and options as near-connect-near-signer's near-signer-qr.mjs, so
+//! either drives the end-to-end test. The phone's key is ed25519 or ML-DSA-65; the answer's length
 //! says which, and keys print as `ed25519:…` or `ml-dsa-65:…` with the account they control
 //! (`accountId`: the hex implicit account, or the universal account of an ML-DSA-65 key).
 //!
