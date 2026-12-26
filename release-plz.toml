@@ -1,0 +1,9 @@
+# release-plz settings for the near-signer-qr crate (.github/workflows/release-plz.yml).
+[workspace]
+# Publishing happens only when a release pull request is merged, never on another push to main
+# (the first 0.1.0 included: its release pull request adds the changelog).
+release_always = false
+# The crate's tags carry its name, as they did in near-signer-ios, where it lived until 0.1.0. Its
+# releases are on crates.io and in CHANGELOG.md, not on the GitHub releases page.
+git_tag_name = "near-signer-qr-v{{ version }}"
+git_release_enable = false
